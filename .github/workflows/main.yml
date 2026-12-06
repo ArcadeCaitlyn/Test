@@ -1,27 +1,10 @@
-name: Capture System Settings (Xcode 27)
+name: Manual xcrun cmake (No Project)
 
 on:
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  capture-settings:
+  cmake:
     runs-on: xcode-27
-
     steps:
-      - name: Open Software Update in Settings and wait 10s
-        run: |
-          open "x-apple.systempreferences:com.apple.Software-Update-Settings.extension"
-          sleep 10
-
-      - name: Take screenshot
-        run: screencapture -x settings_update.png
-
-      - name: Upload raw PNG to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: screenshot-${{ github.run_number }}
-          name: Screenshot Run #${{ github.run_number }}
-          files: settings_update.png
+      - run: xcrun cmake --version
