@@ -23,11 +23,13 @@ jobs:
       - name: Initialize project if package.json is missing
         run: |
           if [ ! -f "package.json" ]; then
+            BUN_VER=$(bun --version)
             mkdir -p apps/web
-            cat << 'EOF' > package.json
+            cat << EOF > package.json
           {
             "name": "my-turbo-monorepo",
             "private": true,
+            "packageManager": "bun@${BUN_VER}",
             "workspaces": ["apps/*"],
             "scripts": {
               "check-types": "turbo run check-types"
