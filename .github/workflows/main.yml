@@ -1,10 +1,24 @@
-name: macOS Cmake
+name: CI
 
 on:
   workflow_dispatch:
 
 jobs:
-  cmake:
-    runs-on: xcode-27
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - run: xcrun cmake --version
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - uses: actions/cache@v5
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-${{ github.sha }}
+          restore-keys: ${{ runner.os }}-turbo-
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+      - run: bun install
+      - run: bun run check-types   # turbo → 3 parallel `tsc --noEmit` (TypeScript 7.0.2 native) + 1 Node `tsc`
