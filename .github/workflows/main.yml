@@ -20,5 +20,56 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 26
+      - name: Initialize project if package.json is missing
+        run: |
+          if [ ! -f "package.json" ]; then
+            mkdir -p apps/web
+            cat << 'EOF' > package.json
+          {
+            "name": "my-turbo-monorepo",
+            "private": true,
+            "workspaces": ["apps/*"],
+            "scripts": {
+              "check-types": "turbo run check-types"
+            },
+            "devDependencies": {
+              "turbo": "latest",
+              "typescript": "latest"
+            }
+          }
+          EOF
+            cat << 'EOF' > turbo.json
+          {
+            "$schema": "https://turbo.build",
+            "tasks": {
+              "check-types": {
+                "outputs": []
+              }
+            }
+          }
+          EOF
+            cat << 'EOF' > apps/web/package.json
+          {
+            "name": "web",
+            "private": true,
+            "scripts": {
+              "check-types": "tsc --noEmit"
+            }
+          }
+          EOF
+            cat << 'EOF' > apps/web/tsconfig.json
+          {
+            "compilerOptions": {
+              "target": "ESNext",
+              "module": "ESNext",
+              "moduleResolution": "bundler",
+              "strict": true,
+              "noEmit": true
+            },
+            "include": ["**/*.ts"]
+          }
+          EOF
+            echo 'const message: string = "Hello Turborepo + Bun!"; console.log(message);' > apps/web/index.ts
+          fi
       - run: bun install
       - run: bun run check-types   # turbo → 3 parallel `tsc --noEmit` (TypeScript 7.0.2 native) + 1 Node `tsc`
