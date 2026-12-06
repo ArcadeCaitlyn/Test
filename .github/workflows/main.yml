@@ -1,4 +1,4 @@
-name: Manual xcrun cmake (No Project)
+name: macOS Cmake
 
 on:
   workflow_dispatch:
