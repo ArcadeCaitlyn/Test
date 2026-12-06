@@ -1,0 +1,40 @@
+name: Capture System Settings (Xcode 27)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  capture-settings:
+    runs-on: xcode-27
+
+    steps:
+      - name: Open Settings, search "update" and wait 10s
+        run: |
+          osascript << 'EOF'
+          tell application "System Settings"
+            activate
+          end tell
+          delay 2
+
+          tell application "System Events"
+            tell process "System Settings"
+              set frontmost to true
+              keystroke "f" using command down
+              delay 1
+              keystroke "update"
+              delay 1
+              key code 36
+            end tell
+          end tell
+
+          delay 10
+          EOF
+
+      - name: Take screenshot
+        run: screencapture -x settings_update.png
+
+      - name: Upload screenshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: capture-system-settings
+          path: settings_update.png
